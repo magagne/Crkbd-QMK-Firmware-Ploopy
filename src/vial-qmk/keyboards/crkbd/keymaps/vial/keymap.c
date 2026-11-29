@@ -8,6 +8,7 @@
 #include "process_combo.h"
 #include "vial.h"
 #include "macro_defaults.generated.h"
+#include "media_actions.generated.h"
 
 _Static_assert(sizeof(corne_vial_macro_defaults) == CORNE_VIAL_DEFAULTS_SIZE,
                "Generated macro size does not match its contents");
@@ -156,25 +157,29 @@ static void install_zmk_combo_defaults(void) {
 
 #include "macros.generated.h"
 
-static void run_mac_brightness_hotkey(uint8_t function_key) {
-    register_mods(MOD_LCTL | MOD_LSFT | MOD_LALT | MOD_LGUI);
-    tap_code(function_key);
-    unregister_mods(MOD_LCTL | MOD_LSFT | MOD_LALT | MOD_LGUI);
+static void run_mac_brightness_hotkey(uint16_t keycode) {
+    uint8_t mods = QK_MODS_GET_MODS(keycode);
+    if (mods & 0x10) {
+        mods = (mods & 0x0F) << 4;
+    }
+    register_mods(mods);
+    tap_code(QK_MODS_GET_BASIC_KEYCODE(keycode));
+    unregister_mods(mods);
 }
 
 static void run_brightness_up(void) {
     if (get_highest_layer(default_layer_state) == PLOOPY_MAC_BASE_LAYER) {
-        run_mac_brightness_hotkey(KC_F10);
+        run_mac_brightness_hotkey(CORNE_QMK_MAC_BRIGHT_UP);
     } else {
-        tap_code16(KC_BRIGHTNESS_UP);
+        tap_code16(CORNE_QMK_WIN_BRIGHT_UP);
     }
 }
 
 static void run_brightness_down(void) {
     if (get_highest_layer(default_layer_state) == PLOOPY_MAC_BASE_LAYER) {
-        run_mac_brightness_hotkey(KC_F11);
+        run_mac_brightness_hotkey(CORNE_QMK_MAC_BRIGHT_DOWN);
     } else {
-        tap_code16(KC_BRIGHTNESS_DOWN);
+        tap_code16(CORNE_QMK_WIN_BRIGHT_DOWN);
     }
 }
 
