@@ -16,8 +16,8 @@ _Static_assert(sizeof(corne_vial_macro_defaults) == CORNE_VIAL_DEFAULTS_SIZE,
 #define VIAL_COMBO_AND_MACRO_DEFAULTS_MAGIC 0x5A4D4B44UL
 
 enum combo_internal_keycodes {
-    COMBO_BRIGHTNESS_UP = QK_USER + 0x182,
-    COMBO_BRIGHTNESS_DOWN,
+    ACTION_BRIGHTNESS_UP = QK_USER + 0x182,
+    ACTION_BRIGHTNESS_DOWN,
 };
 
 enum vial_combo_indices {
@@ -162,7 +162,7 @@ static void run_mac_brightness_hotkey(uint8_t function_key) {
     unregister_mods(MOD_LCTL | MOD_LSFT | MOD_LALT | MOD_LGUI);
 }
 
-static void run_brightness_up_combo(void) {
+static void run_brightness_up(void) {
     if (get_highest_layer(default_layer_state) == PLOOPY_MAC_BASE_LAYER) {
         run_mac_brightness_hotkey(KC_F10);
     } else {
@@ -170,7 +170,7 @@ static void run_brightness_up_combo(void) {
     }
 }
 
-static void run_brightness_down_combo(void) {
+static void run_brightness_down(void) {
     if (get_highest_layer(default_layer_state) == PLOOPY_MAC_BASE_LAYER) {
         run_mac_brightness_hotkey(KC_F11);
     } else {
@@ -206,14 +206,14 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     }
 
     switch (keycode) {
-        case COMBO_BRIGHTNESS_UP:
+        case ACTION_BRIGHTNESS_UP:
             if (record->event.pressed) {
-                run_brightness_up_combo();
+                run_brightness_up();
             }
             return false;
-        case COMBO_BRIGHTNESS_DOWN:
+        case ACTION_BRIGHTNESS_DOWN:
             if (record->event.pressed) {
-                run_brightness_down_combo();
+                run_brightness_down();
             }
             return false;
         case LCLKx2:
