@@ -338,3 +338,32 @@ The project build entry point is:
     Firmware/Crkbd/BuildFirmware.sh
 
 The script uses repository-relative paths and does not depend on a developer-specific filesystem location.
+
+## QMK keymap generation
+
+Edit `../Corne-Keymap-Common/corne-keymap-common.yaml` for layers 0–9
+shared with ZMK, and `config/corne-keymap-qmk.yaml` for the QMK Config
+layer 10. QMK automatically
+generates its layer, combo, macro and behavior headers before compiling,
+including when using the project build script or `make crkbd/rev4_1:vial`.
+
+The dictionary and generators live in the sibling checkout
+`../Corne-Keymap-Common`. Clone that private repository alongside this
+firmware repository, and make Ruby available on your path. Vial can
+override compiled defaults already saved in the keyboard.
+
+## Macros and combos
+
+Shared combo positions are in `../Corne-Keymap-Common/corne-combo-common.yaml`;
+QMK actions and layers are in `../Corne-Keymap-Common/corne-combo-qmk.yaml`.
+Shared macro sequences are in `../Corne-Keymap-Common/corne-macro-common.yaml`;
+QMK Vial slots are in `../Corne-Keymap-Common/corne-macro-qmk.yaml`. The
+ACCENT tap/hold behavior is in `../Corne-Keymap-Common/corne-behaviors.yaml`.
+Its Vial slot is initialized at startup, replacing any Vial edits to that slot.
+
+The shared macro file contains sensitive values and must remain private.
+
+The keymap now has 11 layers (0–10). Layer 10 is Config and includes the
+bootloader key. Reducing the dynamic layer count changes Vial's EEPROM
+layout; reset/reconfigure the saved Vial data after flashing this version.
+This also clears saved Vial macro values, which must be entered again.

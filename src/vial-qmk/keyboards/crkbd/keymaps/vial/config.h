@@ -18,6 +18,9 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #pragma once
 
+#include "tap_hold.generated.h"
+#include "macro_defaults_size.generated.h"
+
 #define VIAL_KEYBOARD_UID {0x3B, 0x6B, 0xA0, 0x29, 0x80, 0x56, 0xED, 0xD1}
 #define VIAL_UNLOCK_COMBO_ROWS {0, 0}
 #define VIAL_UNLOCK_COMBO_COLS {0, 1}
@@ -50,7 +53,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #endif
 
 
-#define VIAL_COMBO_ENTRIES 8
+#define VIAL_COMBO_ENTRIES 9
 
 #define COMBO_SHOULD_TRIGGER
 

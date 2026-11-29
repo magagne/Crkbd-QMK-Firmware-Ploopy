@@ -1,4 +1,12 @@
 VIA_ENABLE          = yes
+
+# Run before QMK reads or compiles the generated keymap header.
+CORNE_REPO_ROOT := $(abspath ../..)
+CORNE_GENERATED := $(shell cd "$(CORNE_REPO_ROOT)" && ruby ../Corne-Keymap-Common/scripts/corne-keymap-qmk-generator.rb >&2 && echo success)
+ifneq ($(CORNE_GENERATED),success)
+  $(error Corne keymap generation failed; check the sibling Corne-Keymap-Common checkout and YAML)
+endif
+
 VIAL_ENABLE         = yes
 RAW_ENABLE          = yes
 

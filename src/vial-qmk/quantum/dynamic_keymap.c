@@ -129,6 +129,11 @@ _Static_assert(DYNAMIC_KEYMAP_EEPROM_MAX_ADDR >= DYNAMIC_KEYMAP_MACRO_EEPROM_ADD
 #    define DYNAMIC_KEYMAP_MACRO_EEPROM_SIZE (DYNAMIC_KEYMAP_EEPROM_MAX_ADDR - DYNAMIC_KEYMAP_MACRO_EEPROM_ADDR + 1)
 #endif
 
+#ifdef CORNE_VIAL_DEFAULTS_SIZE
+_Static_assert(CORNE_VIAL_DEFAULTS_SIZE <= DYNAMIC_KEYMAP_MACRO_EEPROM_SIZE,
+               "Shared macro defaults do not fit in Vial macro storage");
+#endif
+
 #ifndef DYNAMIC_KEYMAP_MACRO_DELAY
 #    define DYNAMIC_KEYMAP_MACRO_DELAY TAP_CODE_DELAY
 #endif
@@ -297,10 +302,13 @@ void dynamic_keymap_reset(void) {
         vial_tap_dance_entry_t td =
             { KC_NO, KC_NO, KC_NO, KC_NO, TAPPING_TERM };
 
-        if (i == 0) {
-            td.on_tap = KC_LBRC;
-            td.on_hold = LSFT(KC_LBRC);
+#ifdef CORNE_TAP_HOLD_INDEX
+        if (i == CORNE_TAP_HOLD_INDEX) {
+            td.on_tap = CORNE_TAP_HOLD_TAP;
+            td.on_hold = CORNE_TAP_HOLD_HOLD;
+            td.custom_tapping_term = CORNE_TAP_HOLD_TERM;
         }
+#endif
 
         dynamic_keymap_set_tap_dance(i, &td);
     }

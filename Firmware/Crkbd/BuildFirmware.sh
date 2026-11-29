@@ -69,7 +69,9 @@ rm -f "$FIRMWARE_DIR/$FIRMWARE_NAME"
 
 cd "$QMK_DIR"
 
-PATH="$ARM_TOOLCHAIN:$PATH" make "$BUILD_TARGET:$KEYMAP"
+# QMK is vendored inside this repository, whose shared keymap submodule is
+# outside the QMK tree. QMK's submodule sync assumes it owns the Git root.
+PATH="$ARM_TOOLCHAIN:$PATH" make SKIP_GIT=yes "$BUILD_TARGET:$KEYMAP"
 
 echo
 echo "→ Checking firmware output..."

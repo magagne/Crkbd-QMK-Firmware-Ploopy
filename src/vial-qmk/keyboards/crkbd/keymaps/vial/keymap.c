@@ -7,33 +7,36 @@
 #include "print.h"
 #include "process_combo.h"
 #include "vial.h"
+#include "macro_defaults.generated.h"
+
+_Static_assert(sizeof(corne_vial_macro_defaults) == CORNE_VIAL_DEFAULTS_SIZE,
+               "Generated macro size does not match its contents");
 
 #define ZMK_COMBO_DEFAULTS_MAGIC 0x5A4D4B43UL
 #define VIAL_COMBO_AND_MACRO_DEFAULTS_MAGIC 0x5A4D4B44UL
-#define MAC_SCREENSHOT_KEY LGUI(LSFT(KC_4))
-#define WINDOWS_SCREENSHOT_KEY KC_PRINT_SCREEN
 
 enum combo_internal_keycodes {
-    HOST_LINE_END_KEY = QK_USER + 0x180,
-    HOST_SCREENSHOT_KEY,
-    COMBO_BRIGHTNESS_UP,
+    COMBO_BRIGHTNESS_UP = QK_USER + 0x182,
     COMBO_BRIGHTNESS_DOWN,
 };
 
 enum vial_combo_indices {
 #define VIAL_COMBO(name, input_0, input_1, output) name,
-#include "combos.def"
+#include "combos.generated.def"
 #undef VIAL_COMBO
     VIAL_COMBO_COUNT,
 };
 
+#include "keymap_layers.generated.h"
+#include "combo_layers.generated.h"
+
 _Static_assert(VIAL_COMBO_COUNT == VIAL_COMBO_ENTRIES,
-               "combos.def entry count must match VIAL_COMBO_ENTRIES");
+               "combos.generated.def entry count must match VIAL_COMBO_ENTRIES");
 
 static const vial_combo_entry_t zmk_combo_defaults[VIAL_COMBO_COUNT] = {
 #define VIAL_COMBO(name, input_0, input_1, keycode) \
     [name] = {.input = {input_0, input_1}, .output = keycode},
-#include "combos.def"
+#include "combos.generated.def"
 #undef VIAL_COMBO
 };
 
@@ -90,12 +93,10 @@ static bool vial_combo_entries_are_empty(void) {
 }
 
 static bool install_vial_macro_defaults(void) {
-    static uint8_t default_macros[] =
-        "\0\0\0\0\0\0\0\0\0\0Macro_10\0Macro_11\0Macro_12\0Macro_13";
-    uint16_t default_size = sizeof(default_macros);
+    uint16_t default_size = sizeof(corne_vial_macro_defaults);
 
-    if (dynamic_keymap_macro_get_count() < 14) {
-        uprintf("Vial macro defaults require at least 14 macro slots\n");
+    if (dynamic_keymap_macro_get_count() < CORNE_VIAL_MACRO_SLOT_COUNT) {
+        uprintf("Vial macro defaults require more macro slots\n");
         return false;
     }
     if (dynamic_keymap_macro_get_buffer_size() < default_size) {
@@ -106,7 +107,7 @@ static bool install_vial_macro_defaults(void) {
         return true;
     }
 
-    dynamic_keymap_macro_set_buffer(0, default_size, default_macros);
+    dynamic_keymap_macro_set_buffer(0, default_size, corne_vial_macro_defaults);
     return true;
 }
 
@@ -118,21 +119,7 @@ bool combo_should_trigger(uint16_t combo_index, combo_t *combo,
     (void)keycode;
     (void)record;
 
-    switch (combo_index) {
-        case VIAL_COMBO_MACRO_M10:
-        case VIAL_COMBO_MACRO_M11:
-            return layer == 2 || layer == 6;
-        case VIAL_COMBO_MACRO_M12:
-        case VIAL_COMBO_MACRO_M13:
-            return layer == 1 || layer == 5;
-        case VIAL_COMBO_BRIGHTNESS_UP:
-        case VIAL_COMBO_BRIGHTNESS_DOWN:
-        case VIAL_COMBO_VOLUME_UP:
-        case VIAL_COMBO_VOLUME_DOWN:
-            return layer == 0 || layer == 4;
-        default:
-            return true;
-    }
+    return corne_combo_allowed(combo_index, layer);
 }
 
 static void install_zmk_combo_defaults(void) {
@@ -167,58 +154,7 @@ static void install_zmk_combo_defaults(void) {
     eeconfig_update_user(VIAL_COMBO_AND_MACRO_DEFAULTS_MAGIC);
 }
 
-static void run_defined_macro(uint16_t keycode) {
-    switch (keycode) {
-        case Macro_M00_Outline_CollapseAll:
-            tap_code16(LCTL(KC_M));
-            tap_code16(LCTL(KC_A));
-            break;
-        case Macro_M01_Outline_ToggleCurrent:
-            tap_code16(LCTL(KC_M));
-            tap_code16(LCTL(KC_M));
-            break;
-        case Macro_M02_Outline_ExpandAll:
-            tap_code16(LCTL(KC_M));
-            tap_code16(LCTL(KC_L));
-            break;
-        case Macro_M03_Bookmark_Previous:
-            tap_code16(LCTL(KC_K));
-            tap_code16(LCTL(KC_P));
-            break;
-        case Macro_M04_Bookmark_Toggle:
-            tap_code16(LCTL(KC_K));
-            tap_code16(LCTL(KC_K));
-            break;
-        case Macro_M05_Bookmark_ClearAll:
-            tap_code16(LCTL(KC_K));
-            tap_code16(LCTL(KC_L));
-            break;
-        case Macro_M06_Bookmark_Next:
-            tap_code16(LCTL(KC_K));
-            tap_code16(LCTL(KC_N));
-            break;
-        case Macro_M07_Comment:
-            tap_code16(LCTL(KC_K));
-            tap_code16(LCTL(KC_C));
-            break;
-        case Macro_M08_UnComment:
-            tap_code16(LCTL(KC_K));
-            tap_code16(LCTL(KC_U));
-            break;
-        case Macro_M10:
-            dynamic_keymap_macro_send(10);
-            break;
-        case Macro_M11:
-            dynamic_keymap_macro_send(11);
-            break;
-        case Macro_M12:
-            dynamic_keymap_macro_send(12);
-            break;
-        case Macro_M13:
-            dynamic_keymap_macro_send(13);
-            break;
-    }
-}
+#include "macros.generated.h"
 
 static void run_mac_brightness_hotkey(uint8_t function_key) {
     register_mods(MOD_LCTL | MOD_LSFT | MOD_LALT | MOD_LGUI);
@@ -240,19 +176,6 @@ static void run_brightness_down_combo(void) {
     } else {
         tap_code16(KC_BRIGHTNESS_DOWN);
     }
-}
-
-static void run_host_line_end_key(void) {
-    uint8_t base_layer = get_highest_layer(default_layer_state);
-
-    tap_code16(base_layer == PLOOPY_MAC_BASE_LAYER ? LGUI(KC_RIGHT) : KC_END);
-}
-
-static void run_host_screenshot_key(void) {
-    uint8_t base_layer = get_highest_layer(default_layer_state);
-
-    tap_code16(base_layer == PLOOPY_MAC_BASE_LAYER ? MAC_SCREENSHOT_KEY
-                                                   : WINDOWS_SCREENSHOT_KEY);
 }
 
 static void run_double_click(void) {
@@ -283,16 +206,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     }
 
     switch (keycode) {
-        case HOST_LINE_END_KEY:
-            if (record->event.pressed) {
-                run_host_line_end_key();
-            }
-            return false;
-        case HOST_SCREENSHOT_KEY:
-            if (record->event.pressed) {
-                run_host_screenshot_key();
-            }
-            return false;
         case COMBO_BRIGHTNESS_UP:
             if (record->event.pressed) {
                 run_brightness_up_combo();
@@ -339,200 +252,10 @@ void housekeeping_task_user(void) {
 
 /*
 ===========================================================================
+The default layer array is generated from the shared Corne YAML map.
 Vial can override this compiled default layout using its EEPROM keymap.
- ===========================================================================
+===========================================================================
 */
-#ifdef LAYOUT_split_3x6_3_ex2
-
-const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] =
-{
-  [0] = LAYOUT_split_3x6_3_ex2
-  (
-      //+-------+------+------+------+-------+-------+---------------+     +----------+-------+--------------------------+----------+--------+---------------+-------+
-         KC_NO,  KC_Q,  KC_W,  KC_F,  KC_P,   KC_B,   KC_NO,                KC_NO,     KC_J,   KC_L,                      KC_U,      KC_Y,    RALT(KC_RBRC),  KC_NO,
-      //+-------+------+------+------+-------+-------+---------------+     +----------+-------+--------------------------+----------+--------+---------------+-------+
-         KC_NO,  KC_A,  KC_R,  KC_S,  KC_T,   KC_G,   KC_NO,                KC_NO,     KC_M,   KpOrHoldMouseLayer_mac_N,  KC_E,      KC_I,    KC_O,           KC_NO,
-      //+-------+------+------+------+-------+-------+---------------+     +----------+-------+--------------------------+----------+--------+---------------+-------+
-         KC_NO,  KC_Z,  KC_X,  KC_C,  KC_D,   KC_V,                                    KC_K,   KC_H,                      KC_COMMA,  KC_DOT,  KC_SLASH,       KC_NO,
-      //+-------+------+------+------+-------+-------+---------------+     +----------+-------+--------------------------+----------+--------+---------------+-------+
-                                      MO(8),  MO(1),  OSM(MOD_LSFT),        KC_SPACE,  MO(2),  MO(9)
-      //                             +-------+-------+---------------+     +----------+-------+--------------------------+
-  ),
-  [1] = LAYOUT_split_3x6_3_ex2
-  (
-      //+-------+---------------+---------------+---------------+---------------+---------------+-------+     +----------+---------------+---------------+---------+-------------------+---------------------+-------+
-         KC_NO,  LGUI(KC_Z),     LGUI(KC_X),     LGUI(KC_C),     LGUI(KC_V),     S(LGUI(KC_Z)),  KC_NO,        KC_NO,     LGUI(KC_LEFT),  KC_PGDN,        KC_PGUP,  HOST_LINE_END_KEY,  HOST_SCREENSHOT_KEY,  KC_NO,
-      //+-------+---------------+---------------+---------------+---------------+---------------+-------+     +----------+---------------+---------------+---------+-------------------+---------------------+-------+
-         KC_NO,  OSM(MOD_LALT),  OSM(MOD_LGUI),  OSM(MOD_LSFT),  OSM(MOD_LCTL),  KC_BSPC,        KC_NO,        KC_NO,     KC_LEFT,        KC_DOWN,        KC_UP,    KC_RIGHT,           KC_ESCAPE,            KC_NO,
-      //+-------+---------------+---------------+---------------+---------------+---------------+-------+     +----------+---------------+---------------+---------+-------------------+---------------------+-------+
-         KC_NO,  KC_ENTER,       LSFT(KC_TAB),   KC_TAB,         OSM(MOD_RCTL),  KC_NO,                                   KC_DELETE,      KC_BSPC,        KC_TAB,   KC_INSERT,          KC_CAPS_LOCK,         KC_NO,
-      //+-------+---------------+---------------+---------------+---------------+---------------+-------+     +----------+---------------+---------------+---------+-------------------+---------------------+-------+
-                                                                 MO(11),         KC_TRNS,        KC_TRNS,      KC_ENTER,  LCTL(KC_LEFT),  LCTL(KC_RIGHT)
-      //                                                        +---------------+---------------+-------+     +----------+---------------+---------------+
-  ),
-  [2] = LAYOUT_split_3x6_3_ex2
-  (
-      //+-------+---------------+------------+------------+------------+------------+---------------+     +-------+----------------+----------------+----------------+----------------+----------------+-------+
-         KC_NO,  LSFT(KC_1),     LSFT(KC_2),  LSFT(KC_3),  LSFT(KC_4),  LSFT(KC_5),  KC_NO,                KC_NO,  LSFT(KC_6),      LSFT(KC_7),      LSFT(KC_8),      LSFT(KC_EQUAL),  RALT(KC_MINUS),  KC_NO,
-      //+-------+---------------+------------+------------+------------+------------+---------------+     +-------+----------------+----------------+----------------+----------------+----------------+-------+
-         KC_NO,  KC_BSLS,        RALT(KC_7),  TD(0),       LSFT(KC_9),  RALT(KC_9),  KC_NO,                KC_NO,  KC_KP_SLASH,     KC_MINUS,        RALT(KC_COMMA),  KC_COLON,        KC_EQUAL,        KC_NO,
-      //+-------+---------------+------------+------------+------------+------------+---------------+     +-------+----------------+----------------+----------------+----------------+----------------+-------+
-         KC_NO,  RALT(KC_LBRC),  RALT(KC_8),  KC_RBRC,     LSFT(KC_0),  RALT(KC_0),                                RALT(KC_GRAVE),  LSFT(KC_MINUS),  RALT(KC_DOT),    KC_SCLN,         KC_QUOTE,        KC_NO,
-      //+-------+---------------+------------+------------+------------+------------+---------------+     +-------+----------------+----------------+----------------+----------------+----------------+-------+
-                                                           KC_TRNS,     KC_TRNS,     OSM(MOD_LSFT),        KC_TRNS, KC_TRNS,         MO(10)
-      //                                                  +------------+------------+---------------+     +-------+----------------+----------------+
-  ),
-  [3] = LAYOUT_split_3x6_3_ex2
-  (
-      //+-------+------------+--------------+------------+------------+---------------+----------------+     +-------+---------------+--------------------+---------------------+-----------------------+-------+-------+
-         KC_NO,  LGUI(KC_Z),  LGUI(KC_X),    LGUI(KC_C),  LGUI(KC_V),  S(LGUI(KC_Z)),  KC_NO,                 KC_NO,  KC_NO,          KC_NO,               KC_NO,                KC_NO,                  KC_NO,  KC_NO,
-      //+-------+------------+--------------+------------+------------+---------------+----------------+     +-------+---------------+--------------------+---------------------+-----------------------+-------+-------+
-         KC_NO,  KC_LALT,     KC_LGUI,       KC_LSFT,     KC_LCTL,     KC_BSPC,        KC_NO,                 KC_NO,  KC_NO,          HoldMouseLayer_mac,  LatchMouseLayer_mac,  UnlatchMouseLayer_mac,  KC_NO,  KC_NO,
-      //+-------+------------+--------------+------------+------------+---------------+----------------+     +-------+---------------+--------------------+---------------------+-----------------------+-------+-------+
-         KC_NO,  KC_ENTER,    LSFT(KC_TAB),  KC_TAB,      HID_TempDPI, KC_NO,                                         KC_NO,          KC_NO,               KC_NO,                KC_NO,                  KC_NO,  KC_NO,
-      //+-------+------------+--------------+------------+------------+---------------+----------------+     +-------+---------------+--------------------+---------------------+-----------------------+-------+-------+
-                                                          KC_BTN2,     KC_BTN1,        HID_DragScroll,        KC_TRNS, LGUI(KC_LBRC),  LGUI(KC_RBRC)
-      //                                                 +------------+---------------+----------------+     +-------+---------------+--------------------+
-  ),
-  [4] = LAYOUT_split_3x6_3_ex2
-  (
-      //+-------+------+------+------+-------+-------+---------------+     +----------+-------+--------------------------+----------+--------+---------------+-------+
-         KC_NO,  KC_Q,  KC_W,  KC_F,  KC_P,   KC_B,   KC_NO,                KC_NO,     KC_J,   KC_L,                      KC_U,      KC_Y,    RCTL(KC_RBRC),  KC_NO,
-      //+-------+------+------+------+-------+-------+---------------+     +----------+-------+--------------------------+----------+--------+---------------+-------+
-         KC_NO,  KC_A,  KC_R,  KC_S,  KC_T,   KC_G,   KC_NO,                KC_NO,     KC_M,   KpOrHoldMouseLayer_win_N,  KC_E,      KC_I,    KC_O,           KC_NO,
-      //+-------+------+------+------+-------+-------+---------------+     +----------+-------+--------------------------+----------+--------+---------------+-------+
-         KC_NO,  KC_Z,  KC_X,  KC_C,  KC_D,   KC_V,                                    KC_K,   KC_H,                      KC_COMMA,  KC_DOT,  KC_SLASH,       KC_NO,
-      //+-------+------+------+------+-------+-------+---------------+     +----------+-------+--------------------------+----------+--------+---------------+-------+
-                                      MO(8),  MO(5),  OSM(MOD_LSFT),        KC_SPACE,  MO(6),  MO(9)
-      //                             +-------+-------+---------------+     +----------+-------+--------------------------+
-  ),
-
-  [5] = LAYOUT_split_3x6_3_ex2
-  (
-      //+-------+---------------+---------------+---------------+---------------+------------+-------+     +----------+---------------------+---------------------+---------+-------------------+---------------------+-------+
-         KC_NO,  LCTL(KC_Z),     LCTL(KC_X),     LCTL(KC_C),     LCTL(KC_V),     LCTL(KC_Y),  KC_NO,        KC_NO,     KC_HOME,              KC_PGDN,              KC_PGUP,  HOST_LINE_END_KEY,  HOST_SCREENSHOT_KEY,  KC_NO,
-      //+-------+---------------+---------------+---------------+---------------+------------+-------+     +----------+---------------------+---------------------+---------+-------------------+---------------------+-------+
-         KC_NO,  OSM(MOD_LALT),  OSM(MOD_LGUI),  OSM(MOD_LSFT),  OSM(MOD_LCTL),  KC_BSPC,     KC_NO,        KC_NO,     KC_LEFT,              KC_DOWN,              KC_UP,    KC_RIGHT,           KC_ESCAPE,            KC_NO,
-      //+-------+---------------+---------------+---------------+---------------+------------+-------+     +----------+---------------------+---------------------+---------+-------------------+---------------------+-------+
-         KC_NO,  KC_ENTER,       LSFT(KC_TAB),   KC_TAB,         OSM(MOD_RCTL),  KC_NO,                                KC_DELETE,            KC_BSPC,              KC_TAB,   KC_INSERT,          KC_CAPS_LOCK,         KC_NO,
-      //+-------+---------------+---------------+---------------+---------------+------------+-------+     +----------+---------------------+---------------------+---------+-------------------+---------------------+-------+
-                                                                 MO(11),         KC_TRNS,     KC_TRNS,      KC_ENTER,  LCTL(LGUI(KC_LEFT)),  LCTL(LGUI(KC_RIGHT))
-      //                                                        +---------------+------------+-------+     +----------+---------------------+---------------------+
-  ),
-  [6] = LAYOUT_split_3x6_3_ex2
-  (
-      //+-------+---------------+------------+------------+------------+------------+---------------+     +-------+----------------+----------------+----------------+----------------+----------------+-------+
-         KC_NO,  LSFT(KC_1),     LSFT(KC_2),  LSFT(KC_3),  LSFT(KC_4),  LSFT(KC_5),  KC_NO,                KC_NO,  LSFT(KC_6),      LSFT(KC_7),      LSFT(KC_8),      LSFT(KC_EQUAL),  RALT(KC_GRAVE),  KC_NO,
-      //+-------+---------------+------------+------------+------------+------------+---------------+     +-------+----------------+----------------+----------------+----------------+----------------+-------+
-         KC_NO,  KC_BSLS,        RALT(KC_7),  TD(0),       LSFT(KC_9),  RALT(KC_9),  KC_NO,                KC_NO,  KC_KP_SLASH,     KC_MINUS,        RALT(KC_COMMA),  KC_COLON,        KC_EQUAL,        KC_NO,
-      //+-------+---------------+------------+------------+------------+------------+---------------+     +-------+----------------+----------------+----------------+----------------+----------------+-------+
-         KC_NO,  RALT(KC_LBRC),  RALT(KC_8),  KC_RBRC,     LSFT(KC_0),  RALT(KC_0),                                LSFT(KC_GRAVE),  LSFT(KC_MINUS),  RALT(KC_DOT),    KC_SCLN,         KC_QUOTE,        KC_NO,
-      //+-------+---------------+------------+------------+------------+------------+---------------+     +-------+----------------+----------------+----------------+----------------+----------------+-------+
-                                                           KC_TRNS,     KC_TRNS,     OSM(MOD_LSFT),        KC_TRNS, KC_TRNS,         MO(10)
-      //                                                  +------------+------------+---------------+     +-------+----------------+----------------+
-  ),
-  [7] = LAYOUT_split_3x6_3_ex2
-  (
-      //+-------+------------+--------------+------------+------------+-------------+----------------+     +-------+---------------+--------------------+---------------------+-----------------------+-------+-------+
-         KC_NO,  LCTL(KC_Z),  LCTL(KC_X),    LCTL(KC_C),  LCTL(KC_V),  LCTL(KC_Y),   KC_NO,                 KC_NO,  KC_NO,          KC_NO,               KC_NO,                KC_NO,                  KC_NO,  KC_NO,
-      //+-------+------------+--------------+------------+------------+-------------+----------------+     +-------+---------------+--------------------+---------------------+-----------------------+-------+-------+
-         KC_NO,  KC_LALT,     KC_LGUI,       KC_LSFT,     KC_LCTL,     KC_BSPC,      KC_NO,                 KC_NO,  KC_NO,          HoldMouseLayer_win,  LatchMouseLayer_win,  UnlatchMouseLayer_win,  KC_NO,  KC_NO,
-      //+-------+------------+--------------+------------+------------+-------------+----------------+     +-------+---------------+--------------------+---------------------+-----------------------+-------+-------+
-         KC_NO,  KC_ENTER,    LSFT(KC_TAB),  KC_TAB,      LED_TempDPI, KC_NO,                                       KC_NO,          KC_NO,               KC_NO,                KC_NO,                  KC_NO,  KC_NO,
-      //+-------+------------+--------------+------------+------------+-------------+----------------+     +-------+---------------+--------------------+---------------------+-----------------------+-------+-------+
-                                                          KC_BTN2,     KC_BTN1,      LED_DragScroll,        KC_TRNS, LALT(KC_LEFT),  LALT(KC_RIGHT)
-      //                                                 +------------+-------------+----------------+     +-------+---------------+--------------------+
-  ),
-  [8] = LAYOUT_split_3x6_3_ex2
-  (
-      //+-------+---------+------------+------------------+---------+---------+-------+     +-------------+-------------+----------+---------+---------+----------------+-------+
-         KC_NO,  KC_NO,    KC_NO,       C(S(A(KC_LGUI))),  KC_NO,    KC_NO,    KC_NO,        KC_NO,        KC_NO,        KC_KP_7,   KC_KP_8,  KC_KP_9,  KC_NUM_LOCK,     KC_NO,
-      //+-------+---------+------------+------------------+---------+---------+-------+     +-------------+-------------+----------+---------+---------+----------------+-------+
-         KC_NO,  KC_LALT,  KC_LGUI,     KC_LSFT,           KC_LCTL,  KC_BSPC,  KC_NO,        KC_NO,        KC_KP_MINUS,  KC_KP_4,   KC_KP_5,  KC_KP_6,  KC_KP_SLASH,     KC_NO,
-      //+-------+---------+------------+------------------+---------+---------+-------+     +-------------+-------------+----------+---------+---------+----------------+-------+
-         KC_NO,  KC_RALT,  AppleGlobe,  KC_NO,             KC_RCTL,  KC_NO,                                KC_KP_PLUS,   KC_KP_1,   KC_KP_2,  KC_KP_3,  KC_KP_ASTERISK,  KC_NO,
-      //+-------+---------+------------+------------------+---------+---------+-------+     +-------------+-------------+----------+---------+---------+----------------+-------+
-                                                           KC_TRNS,  MO(11),   KC_TRNS,      KC_KP_ENTER,  KC_KP_0,      KC_KP_DOT
-      //                                                  +---------+---------+-------+     +-------------+-------------+----------+
-  ),
-  [9] = LAYOUT_split_3x6_3_ex2
-  (
-      //+-------+---------+------------+---------+---------+-------+-------+     +-------+--------+-------+-------+-------+--------+-------+
-         KC_NO,  KC_NO,    KC_NO,       KC_NO,    KC_NO,    KC_NO,  KC_NO,        KC_NO,  KC_NO,   KC_F7,  KC_F8,  KC_F9,  KC_F10,  KC_NO,
-      //+-------+---------+------------+---------+---------+-------+-------+     +-------+--------+-------+-------+-------+--------+-------+
-         KC_NO,  KC_LALT,  KC_LGUI,     KC_LSFT,  KC_LCTL,  KC_NO,  KC_NO,        KC_NO,  KC_NO,   KC_F4,  KC_F5,  KC_F6,  KC_F11,  KC_NO,
-      //+-------+---------+------------+---------+---------+-------+-------+     +-------+--------+-------+-------+-------+--------+-------+
-         KC_NO,  KC_RALT,  AppleGlobe,  KC_NO,    KC_RCTL,  KC_NO,                        KC_NO,   KC_F1,  KC_F2,  KC_F3,  KC_F12,  KC_NO,
-      //+-------+---------+------------+---------+---------+-------+-------+     +-------+--------+-------+-------+-------+--------+-------+
-                                                  KC_TRNS,  KC_TRNS, KC_TRNS,     KC_TRNS, MO(10), KC_TRNS
-      //                                         +---------+-------+-------+     +-------+--------+-------+
-  ),
-  [10] = LAYOUT_split_3x6_3_ex2
-  (
-      //+-------+-------+-------+--------------+--------------+-------+-------+     +-------+----------+---------+---------+----------+---------+-------+
-         KC_NO,  KC_NO,  KC_NO,  KC_NO,         KC_NO,         KC_NO,  KC_NO,        KC_NO,  RGB_M_P,   RGB_M_B,  RGB_M_R,  RGB_M_SN,  RGB_M_K,  KC_NO,
-      //+-------+-------+-------+--------------+--------------+-------+-------+     +-------+----------+---------+---------+----------+---------+-------+
-         KC_NO,  KC_NO,  KC_NO,  Macro_SetWin,  Macro_SetMac,  KC_NO,  KC_NO,        KC_NO,  RGB_MOD,   RGB_VAI,  RGB_HUI,  RGB_SAI,   RGB_SPI,  KC_NO,
-      //+-------+-------+-------+--------------+--------------+-------+-------+     +-------+----------+---------+---------+----------+---------+-------+
-         KC_NO,  KC_NO,  KC_NO,  KC_NO,         KC_NO,         KC_NO,                        RGB_RMOD,  RGB_VAD,  RGB_HUD,  RGB_SAD,   RGB_SPD,  KC_NO,
-      //+-------+-------+-------+--------------+--------------+-------+-------+     +-------+----------+---------+---------+----------+---------+-------+
-                                                KC_TRNS,       KC_TRNS, KC_TRNS,     KC_TRNS, KC_TRNS, KC_TRNS
-      //                                       +--------------+-------+-------+     +-------+----------+---------+
-  ),
-  [11] = LAYOUT_split_3x6_3_ex2
-  (
-      //+-------+---------+-------+-------+-------+-------+-------+     +-------+-------+-------+-------+-------+-------+-------+
-         KC_NO,  QK_BOOT,  KC_NO,  KC_NO,  KC_NO,  KC_NO,  KC_NO,        KC_NO,  KC_NO,  KC_NO,  KC_NO,  KC_NO,  KC_NO,  KC_NO,
-      //+-------+---------+-------+-------+-------+-------+-------+     +-------+-------+-------+-------+-------+-------+-------+
-         KC_NO,  KC_NO,    KC_NO,  KC_NO,  KC_NO,  KC_NO,  KC_NO,        KC_NO,  KC_NO,  KC_NO,  KC_NO,  KC_NO,  KC_NO,  KC_NO,
-      //+-------+---------+-------+-------+-------+-------+-------+     +-------+-------+-------+-------+-------+-------+-------+
-         KC_NO,  KC_NO,    KC_NO,  KC_NO,  KC_NO,  KC_NO,                        KC_NO,  KC_NO,  KC_NO,  KC_NO,  KC_NO,  KC_NO,
-      //+-------+---------+-------+-------+-------+-------+-------+     +-------+-------+-------+-------+-------+-------+-------+
-                                           KC_TRNS,KC_TRNS,KC_TRNS,      KC_TRNS,KC_TRNS,KC_TRNS
-      //                                  +-------+-------+-------+     +-------+-------+-------+
-  )
-};
-
-
-#else
-
-const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
-
-    [0] = LAYOUT_split_3x6_3(
-
-        /* Row 0 — LEFT */
-        QK_BOOT, KC_NO  , KC_NO  , KC_NO  , KC_NO  , KC_NO  ,
-
-        /* Row 0 — RIGHT */
-        KC_NO  , KC_NO  , KC_NO  , KC_NO  , KC_NO  , KC_NO  ,
-
-
-        /* Row 1 — LEFT */
-        KC_NO  , KC_NO  , KC_NO  , KC_NO  , KC_NO  , KC_NO  ,
-
-        /* Row 1 — RIGHT */
-        KC_NO  , KC_NO  , KC_NO  , KC_NO  , KC_NO  , KC_NO  ,
-
-
-        /* Row 2 — LEFT */
-        KC_NO  , KC_NO  , KC_NO  , KC_NO  , KC_NO  , KC_NO  ,
-
-        /* Row 2 — RIGHT */
-        KC_NO  , KC_NO  , KC_NO  , KC_NO  , KC_NO  , KC_NO  ,
-
-
-        /* LEFT THUMB: 3 keys */
-        KC_NO, KC_NO, KC_NO,
-
-        /* RIGHT THUMB: 3 keys */
-        KC_NO, KC_NO, KC_NO
-
-    )
-
-};
-
-
-#endif
 
 #ifdef ENCODER_MAP_ENABLE
 
@@ -614,13 +337,6 @@ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
         ENCODER_CCW_CW(KC_NO, KC_NO),
         ENCODER_CCW_CW(KC_NO, KC_NO),
     },
-    [11] = {
-        ENCODER_CCW_CW(KC_NO, KC_NO),
-        ENCODER_CCW_CW(KC_NO, KC_NO),
-        ENCODER_CCW_CW(KC_NO, KC_NO),
-        ENCODER_CCW_CW(KC_NO, KC_NO),
-    },
-
 };
 
 #endif
