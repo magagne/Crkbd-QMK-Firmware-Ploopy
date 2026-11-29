@@ -341,24 +341,24 @@ The script uses repository-relative paths and does not depend on a developer-spe
 
 ## QMK keymap generation
 
-Edit `../Corne-Keymap-Common/Keymaps/corne-keymap-common.yaml` for layers 0–9
-shared with ZMK, and `../Corne-Keymap-Common/Keymaps/corne-keymap-qmk.yaml` for the QMK Config
+Edit `../Crkbd-Keymap-Generator/Keymaps/Corne-Ploopy/corne-keymap-common.yaml` for layers 0–9
+shared with ZMK, and `../Crkbd-Keymap-Generator/Keymaps/Corne-Ploopy/corne-keymap-qmk.yaml` for the QMK Config
 layer 10. QMK automatically
 generates its layer, combo, macro and behavior headers before compiling,
 including when using the project build script or `make crkbd/rev4_1:vial`.
 
 The dictionary and generators live in the sibling checkout
-`../Corne-Keymap-Common`. Clone that private repository alongside this
+`../Crkbd-Keymap-Generator`. Clone that private repository alongside this
 firmware repository, and make Ruby available on your path. Vial can
 override compiled defaults already saved in the keyboard.
 
 ## Macros and combos
 
-Shared combo positions are in `../Corne-Keymap-Common/Combos/corne-combo-common.yaml`;
-QMK actions and layers are in `../Corne-Keymap-Common/Combos/corne-combo-qmk.yaml`.
-Shared macro sequences are in `../Corne-Keymap-Common/Macros/corne-macro-common.yaml`;
-QMK Vial slots are in `../Corne-Keymap-Common/Macros/corne-macro-qmk.yaml`. The
-ACCENT tap/hold behavior is in `../Corne-Keymap-Common/Behaviours/corne-behaviors.yaml`.
+Shared combo positions are in `../Crkbd-Keymap-Generator/Combos/corne-combo-common.yaml`;
+QMK actions and layers are in `../Crkbd-Keymap-Generator/Combos/corne-combo-qmk.yaml`.
+Shared macro sequences are in `../Crkbd-Keymap-Generator/Macros/corne-macro-common.yaml`;
+QMK Vial slots are in `../Crkbd-Keymap-Generator/Macros/corne-macro-qmk.yaml`. The
+ACCENT tap/hold behavior is in `../Crkbd-Keymap-Generator/Behaviours/corne-behaviors.yaml`.
 Its Vial slot is initialized at startup, replacing any Vial edits to that slot.
 
 The shared macro file contains sensitive values and must remain private.
