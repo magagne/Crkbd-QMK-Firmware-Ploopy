@@ -7,5 +7,5 @@
 # Compiled firmware binaries
 *.uf2
 
-# Generated locally from private macro values.
-/src/vial-qmk/keyboards/crkbd/keymaps/vial/macro_defaults.generated.h
+# Generated locally from the shared keymaps, including private macro values.
+/src/vial-qmk/keyboards/crkbd/keymaps/vial/*.generated.*
