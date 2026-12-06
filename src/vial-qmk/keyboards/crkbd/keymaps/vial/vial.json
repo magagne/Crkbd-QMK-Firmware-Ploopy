@@ -99,49 +99,49 @@
             "shortName": "GLOBE"
         },
         {
-            "name": "MACRO_M00_OUTLINE_COLLAPSE_ALL",
-            "title": "M00 Collapse All Outlines",
-            "shortName": "M00_COLL"
+            "name": "RESERVED_18",
+            "title": "Reserved 18",
+            "shortName": "UNUSED18"
         },
         {
-            "name": "MACRO_M01_OUTLINE_TOGGLE_CURRENT",
-            "title": "M01 Toggle Current Outline",
-            "shortName": "M01_TOG"
+            "name": "RESERVED_19",
+            "title": "Reserved 19",
+            "shortName": "UNUSED19"
         },
         {
-            "name": "MACRO_M02_OUTLINE_EXPAND_ALL",
-            "title": "M02 Expand All Outlines",
-            "shortName": "M02_EXP"
+            "name": "RESERVED_20",
+            "title": "Reserved 20",
+            "shortName": "UNUSED20"
         },
         {
-            "name": "MACRO_M03_BOOKMARK_PREVIOUS",
-            "title": "M03 Previous Bookmark",
-            "shortName": "M03_PREV"
+            "name": "RESERVED_21",
+            "title": "Reserved 21",
+            "shortName": "UNUSED21"
         },
         {
-            "name": "MACRO_M04_BOOKMARK_TOGGLE",
-            "title": "M04 Toggle Bookmark",
-            "shortName": "M04_TOG"
+            "name": "RESERVED_22",
+            "title": "Reserved 22",
+            "shortName": "UNUSED22"
         },
         {
-            "name": "MACRO_M05_BOOKMARK_CLEAR_ALL",
-            "title": "M05 Clear All Bookmarks",
-            "shortName": "M05_CLR"
+            "name": "RESERVED_23",
+            "title": "Reserved 23",
+            "shortName": "UNUSED23"
         },
         {
-            "name": "MACRO_M06_BOOKMARK_NEXT",
-            "title": "M06 Next Bookmark",
-            "shortName": "M06_NEXT"
+            "name": "RESERVED_24",
+            "title": "Reserved 24",
+            "shortName": "UNUSED24"
         },
         {
-            "name": "MACRO_M07_COMMENT",
-            "title": "M07 Comment",
-            "shortName": "M07_COM"
+            "name": "RESERVED_25",
+            "title": "Reserved 25",
+            "shortName": "UNUSED25"
         },
         {
-            "name": "MACRO_M08_UNCOMMENT",
-            "title": "M08 Uncomment",
-            "shortName": "M08_UNC"
+            "name": "RESERVED_26",
+            "title": "Reserved 26",
+            "shortName": "UNUSED26"
         },
         {
             "name": "MACRO_M10",

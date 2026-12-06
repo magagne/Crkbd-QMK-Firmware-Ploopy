@@ -203,14 +203,15 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         return false;
     }
 
-    if (keycode >= Macro_M00_Outline_CollapseAll && keycode <= Macro_M13) {
-        if (record->event.pressed) {
-            run_defined_macro(keycode);
-        }
-        return false;
-    }
-
     switch (keycode) {
+        case Macro_M10:
+        case Macro_M11:
+        case Macro_M12:
+        case Macro_M13:
+            if (record->event.pressed) {
+                run_defined_macro(keycode);
+            }
+            return false;
         case ACTION_BRIGHTNESS_UP:
             if (record->event.pressed) {
                 run_brightness_up();
