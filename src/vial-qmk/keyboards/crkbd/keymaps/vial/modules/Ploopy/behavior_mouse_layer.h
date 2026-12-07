@@ -12,11 +12,11 @@
 #    define PLOOPY_AUTO_MOUSE_LAYER_TIMEOUT 400
 #endif
 
-#define PLOOPY_KP_OR_TAP_KEY_MAX 0x5F
-#define PLOOPY_KP_OR_HOLD_MAC(kc) (QK_USER + (kc))
-#define PLOOPY_KP_OR_HOLD_WIN(kc) (QK_USER + 0x60 + (kc))
-#define PLOOPY_KP_OR_LATCH_MAC(kc) (QK_USER + 0xC0 + (kc))
-#define PLOOPY_KP_OR_LATCH_WIN(kc) (QK_USER + 0x120 + (kc))
+#define KP_OR_MOUSE_LAYER_TAP_KEY_MAX 0x5F
+#define KpOrHoldMouseLayerMac(kc) (QK_USER + (kc))
+#define KpOrHoldMouseLayerWin(kc) (QK_USER + 0x60 + (kc))
+#define KpOrLatchMouseLayerMac(kc) (QK_USER + 0xC0 + (kc))
+#define KpOrLatchMouseLayerWin(kc) (QK_USER + 0x120 + (kc))
 
 enum custom_keycodes {
     HID_DragScroll = QK_KB_0,

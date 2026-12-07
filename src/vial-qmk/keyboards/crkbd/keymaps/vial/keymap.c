@@ -13,7 +13,7 @@
 _Static_assert(sizeof(corne_vial_macro_defaults) == CORNE_VIAL_DEFAULTS_SIZE,
                "Generated macro size does not match its contents");
 
-#define ZMK_COMBO_DEFAULTS_MAGIC 0x5A4D4B43UL
+#define LEGACY_COMBO_DEFAULTS_MAGIC 0x5A4D4B43UL
 #define VIAL_COMBO_AND_MACRO_DEFAULTS_MAGIC 0x5A4D4B44UL
 
 enum combo_internal_keycodes {
@@ -34,7 +34,7 @@ enum vial_combo_indices {
 _Static_assert(VIAL_COMBO_COUNT == VIAL_COMBO_ENTRIES,
                "combos.generated.def entry count must match VIAL_COMBO_ENTRIES");
 
-static const vial_combo_entry_t zmk_combo_defaults[VIAL_COMBO_COUNT] = {
+static const vial_combo_entry_t vial_combo_defaults[VIAL_COMBO_COUNT] = {
 #define VIAL_COMBO(name, input_0, input_1, keycode) \
     [name] = {.input = {input_0, input_1}, .output = keycode},
 #include "combos.generated.def"
@@ -123,28 +123,28 @@ bool combo_should_trigger(uint16_t combo_index, combo_t *combo,
     return corne_combo_allowed(combo_index, layer);
 }
 
-static void install_zmk_combo_defaults(void) {
+static void install_vial_defaults(void) {
     uint32_t user_magic = eeconfig_read_user();
-    bool known_magic = user_magic == ZMK_COMBO_DEFAULTS_MAGIC ||
+    bool known_magic = user_magic == LEGACY_COMBO_DEFAULTS_MAGIC ||
                        user_magic == VIAL_COMBO_AND_MACRO_DEFAULTS_MAGIC;
 
     if (!known_magic || vial_combo_entries_are_empty()) {
         for (uint8_t combo_index = 0; combo_index < VIAL_COMBO_ENTRIES;
              combo_index++) {
             if (dynamic_keymap_set_combo(combo_index,
-                                         &zmk_combo_defaults[combo_index]) != 0) {
-                uprintf("Failed to initialize ZMK combo %u\n", combo_index);
+                                         &vial_combo_defaults[combo_index]) != 0) {
+                uprintf("Failed to initialize Vial combo %u\n", combo_index);
                 return;
             }
 
             for (uint8_t input_index = 0; input_index < 4; input_index++) {
                 key_combos_keys[combo_index][input_index] =
-                    zmk_combo_defaults[combo_index].input[input_index];
+                    vial_combo_defaults[combo_index].input[input_index];
             }
             key_combos_keys[combo_index][4] = COMBO_END;
             key_combos[combo_index].keys = key_combos_keys[combo_index];
             key_combos[combo_index].keycode =
-                zmk_combo_defaults[combo_index].output;
+                vial_combo_defaults[combo_index].output;
         }
     }
 
@@ -242,7 +242,7 @@ void keyboard_post_init_user(void) {
     drag_scroll_init();
     td_accent_init();
     if (is_keyboard_master()) {
-        install_zmk_combo_defaults();
+        install_vial_defaults();
     }
 
 }

@@ -282,10 +282,10 @@ keys tap `N` when released before the 300 ms tapping term, or hold/latch the
 host's Mouse layer when held through the term. The standalone temporary-DPI
 keys use Raw HID on Mac and a Num Lock pulse on Windows.
 
-The `PLOOPY_KP_OR_HOLD_MAC(kc)`, `PLOOPY_KP_OR_HOLD_WIN(kc)`,
-`PLOOPY_KP_OR_LATCH_MAC(kc)`, and `PLOOPY_KP_OR_LATCH_WIN(kc)` macros provide
+The `KpOrHoldMouseLayerMac(kc)`, `KpOrHoldMouseLayerWin(kc)`,
+`KpOrLatchMouseLayerMac(kc)`, and `KpOrLatchMouseLayerWin(kc)` macros provide
 the same tap-hold behaviors with a caller-selected QMK tap keycode up to
-`PLOOPY_KP_OR_TAP_KEY_MAX`. VIAL exposes `N` variants directly.
+`KP_OR_MOUSE_LAYER_TAP_KEY_MAX`. VIAL exposes `N` variants directly.
 
 ## Tap Dance
 
