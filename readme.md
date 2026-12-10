@@ -341,8 +341,8 @@ The script uses repository-relative paths and does not depend on a developer-spe
 
 ## QMK keymap generation
 
-Edit `../Crkbd-Keymap-Generator/Keymaps/Corne-Ploopy/corne-keymap-common.yaml` for layers 0–9
-shared with ZMK, and `../Crkbd-Keymap-Generator/Keymaps/Corne-Ploopy/corne-keymap-qmk.yaml` for the QMK Config
+Edit `../Crkbd-Keymap-Generator/Keymaps/corne-keymap-common.yaml` for layers 0–9
+shared with ZMK, and `../Crkbd-Keymap-Generator/Keymaps/corne-keymap-qmk.yaml` for the QMK Config
 layer 10. QMK automatically
 generates its layer, combo, macro and behavior headers before compiling,
 including when using the project build script or `make crkbd/rev4_1:vial`.
@@ -358,7 +358,7 @@ Shared combo positions are in `../Crkbd-Keymap-Generator/Combos/corne-combo-comm
 QMK actions and layers are in `../Crkbd-Keymap-Generator/Combos/corne-combo-qmk.yaml`.
 Shared macro sequences are in `../Crkbd-Keymap-Generator/Macros/corne-macro-common.yaml`;
 QMK Vial slots are in `../Crkbd-Keymap-Generator/Macros/corne-macro-qmk.yaml`. The
-ACCENT tap/hold behavior is in `../Crkbd-Keymap-Generator/Behaviours/corne-behaviors.yaml`.
+TapHoldCircTrema tap/hold behavior is in `../Crkbd-Keymap-Generator/Behaviours/corne-behaviors.yaml`.
 Its Vial slot is initialized at startup, replacing any Vial edits to that slot.
 
 The shared macro file contains sensitive values and must remain private.

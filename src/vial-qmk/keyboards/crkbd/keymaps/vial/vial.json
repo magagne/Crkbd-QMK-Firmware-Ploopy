@@ -99,49 +99,49 @@
             "shortName": "GLOBE"
         },
         {
-            "name": "RESERVED_18",
-            "title": "Reserved 18",
-            "shortName": "UNUSED18"
+            "name": "MACRO_M00",
+            "title": "M00 Vial Macro 0",
+            "shortName": "M00"
         },
         {
-            "name": "RESERVED_19",
-            "title": "Reserved 19",
-            "shortName": "UNUSED19"
+            "name": "MACRO_M01",
+            "title": "M01 Vial Macro 1",
+            "shortName": "M01"
         },
         {
-            "name": "RESERVED_20",
-            "title": "Reserved 20",
-            "shortName": "UNUSED20"
+            "name": "MACRO_M02",
+            "title": "M02 Vial Macro 2",
+            "shortName": "M02"
         },
         {
-            "name": "RESERVED_21",
-            "title": "Reserved 21",
-            "shortName": "UNUSED21"
+            "name": "MACRO_M03",
+            "title": "M03 Vial Macro 3",
+            "shortName": "M03"
         },
         {
-            "name": "RESERVED_22",
-            "title": "Reserved 22",
-            "shortName": "UNUSED22"
+            "name": "MACRO_M04",
+            "title": "M04 Vial Macro 4",
+            "shortName": "M04"
         },
         {
-            "name": "RESERVED_23",
-            "title": "Reserved 23",
-            "shortName": "UNUSED23"
+            "name": "MACRO_M05",
+            "title": "M05 Vial Macro 5",
+            "shortName": "M05"
         },
         {
-            "name": "RESERVED_24",
-            "title": "Reserved 24",
-            "shortName": "UNUSED24"
+            "name": "MACRO_M06",
+            "title": "M06 Vial Macro 6",
+            "shortName": "M06"
         },
         {
-            "name": "RESERVED_25",
-            "title": "Reserved 25",
-            "shortName": "UNUSED25"
+            "name": "MACRO_M07",
+            "title": "M07 Vial Macro 7",
+            "shortName": "M07"
         },
         {
-            "name": "RESERVED_26",
-            "title": "Reserved 26",
-            "shortName": "UNUSED26"
+            "name": "MACRO_M08",
+            "title": "M08 Vial Macro 8",
+            "shortName": "M08"
         },
         {
             "name": "MACRO_M10",
@@ -162,6 +162,11 @@
             "name": "MACRO_M13",
             "title": "M13 Vial Macro 13",
             "shortName": "M13"
+        },
+        {
+            "name": "MACRO_M09",
+            "title": "M09 Vial Macro 9",
+            "shortName": "M09"
         }],
     "layouts": {
         "labels": [

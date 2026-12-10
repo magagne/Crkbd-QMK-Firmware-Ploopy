@@ -21,7 +21,7 @@
 enum custom_keycodes {
     HID_DragScroll = QK_KB_0,
     LED_DragScroll,
-    LCLKx2,
+    Macro_LCLKx2,
     ExitMouseLayer_mac,
     ExitMouseLayer_win,
     HoldMouseLayer_mac,
@@ -37,11 +37,20 @@ enum custom_keycodes {
     HID_TempDPI,
     LED_TempDPI,
     AppleGlobe,
-    // Preserve Vial keycodes; the nine removed macro slots stay reserved.
-    Macro_M10 = QK_KB_0 + 27,
+    Macro_M00,
+    Macro_M01,
+    Macro_M02,
+    Macro_M03,
+    Macro_M04,
+    Macro_M05,
+    Macro_M06,
+    Macro_M07,
+    Macro_M08,
+    Macro_M10,
     Macro_M11,
     Macro_M12,
     Macro_M13,
+    Macro_M09, // Keep M10–M13 at their existing Vial keycodes.
 };
 
 /* QMK's wired target can select base layers but cannot select ZMK Bluetooth slots. */

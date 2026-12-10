@@ -183,12 +183,6 @@ static void run_brightness_down(void) {
     }
 }
 
-static void run_double_click(void) {
-    tap_code(KC_BTN1);
-    wait_ms(50);
-    tap_code(KC_BTN1);
-}
-
 /* ---------------------------------------------------------------------------
  * Custom keycode processing
  * ------------------------------------------------------------------------- */
@@ -204,6 +198,17 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     }
 
     switch (keycode) {
+        case Macro_LCLKx2:
+        case Macro_M00:
+        case Macro_M01:
+        case Macro_M02:
+        case Macro_M03:
+        case Macro_M04:
+        case Macro_M05:
+        case Macro_M06:
+        case Macro_M07:
+        case Macro_M08:
+        case Macro_M09:
         case Macro_M10:
         case Macro_M11:
         case Macro_M12:
@@ -220,11 +225,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         case ACTION_BRIGHTNESS_DOWN:
             if (record->event.pressed) {
                 run_brightness_down();
-            }
-            return false;
-        case LCLKx2:
-            if (record->event.pressed) {
-                run_double_click();
             }
             return false;
         default:
