@@ -22,7 +22,7 @@ including its combos and macros. QMK-specific layers 10 and 11 are preserved.
 
 ## Repository structure
 
-    Firmware/Crkbd/
+    Firmware/
     ├── BuildFirmware.sh
     └── crkbd_rev4_1_vial.uf2
 
@@ -53,7 +53,7 @@ The recommended build method is the project build script.
 
 From the repository root:
 
-    ./Firmware/Crkbd/BuildFirmware.sh
+    ./Firmware/BuildFirmware.sh
 
 The script builds:
 
@@ -61,7 +61,7 @@ The script builds:
 
 The generated firmware is:
 
-    Firmware/Crkbd/crkbd_rev4_1_vial.uf2
+    Firmware/crkbd_rev4_1_vial.uf2
 
 ## Manual build
 
@@ -80,7 +80,7 @@ No developer-specific filesystem path is required.
 
 After building, flash:
 
-    Firmware/Crkbd/crkbd_rev4_1_vial.uf2
+    Firmware/crkbd_rev4_1_vial.uf2
 
 to the Corne Rev4.1 using the normal RP2040 UF2 bootloader procedure.
 
@@ -127,9 +127,8 @@ layers.
 
 The IDE and bookmark macros from ZMK are available as Vial custom keycodes.
 The M10-M13 combo triggers execute Vial's editable dynamic macro slots 10-13.
-On first initialization with an empty macro buffer, slots 10-13 are seeded with
-`Macro_10` through `Macro_13`. Replace those placeholders in Vial's macro
-editor. Existing non-empty macro buffers are preserved. Macro contents are
+At startup, each empty slot from M00 through M13 receives its compiled default
+when the defaults fit. Populated slots keep their saved contents. Macro contents are
 stored unencrypted in keyboard EEPROM, so avoid storing credentials or other
 sensitive data. The ZMK Bluetooth-selection macros map to QMK default-layer
 changes; this wired QMK target cannot select Bluetooth profiles.
@@ -306,7 +305,7 @@ stored separately to back up or transfer those changes.
 
 For a firmware change:
 
-    ./Firmware/Crkbd/BuildFirmware.sh
+    ./Firmware/BuildFirmware.sh
 
 Then:
 
@@ -335,7 +334,7 @@ QMK/VIAL target:
 
 The project build entry point is:
 
-    Firmware/Crkbd/BuildFirmware.sh
+    Firmware/BuildFirmware.sh
 
 The script uses repository-relative paths and does not depend on a developer-specific filesystem location.
 

@@ -2,6 +2,8 @@
 
 #include "dynamic_keymap.h"
 #include "eeconfig.h"
+#include "eeprom.h"
+#include <string.h>
 #include "modules/Ploopy/behavior_mouse_layer.h"
 #include "modules/tap_dance/tap_dance.h"
 #include "print.h"
@@ -48,29 +50,6 @@ static uint8_t current_keymap_layer(void) {
     return get_highest_layer(layer_state | default_layer_state);
 }
 
-static bool vial_macro_buffer_is_empty(void) {
-    uint16_t buffer_size = dynamic_keymap_macro_get_buffer_size();
-    uint8_t buffer[16];
-
-    for (uint16_t offset = 0; offset < buffer_size;) {
-        uint16_t chunk_size = buffer_size - offset;
-        if (chunk_size > sizeof(buffer)) {
-            chunk_size = sizeof(buffer);
-        }
-
-        dynamic_keymap_macro_get_buffer(offset, chunk_size, buffer);
-        for (uint16_t i = 0; i < chunk_size; i++) {
-            if (buffer[i] != 0) {
-                return false;
-            }
-        }
-
-        offset += chunk_size;
-    }
-
-    return true;
-}
-
 static bool vial_combo_entries_are_empty(void) {
     for (uint8_t combo_index = 0; combo_index < VIAL_COMBO_ENTRIES;
          combo_index++) {
@@ -94,21 +73,62 @@ static bool vial_combo_entries_are_empty(void) {
 }
 
 static bool install_vial_macro_defaults(void) {
-    uint16_t default_size = sizeof(corne_vial_macro_defaults);
+    // Vial packs all slots as consecutive NUL-terminated byte sequences.
+    static uint8_t saved[TOTAL_EEPROM_BYTE_COUNT];
+    const uint16_t capacity = dynamic_keymap_macro_get_buffer_size();
+    const uint8_t count = dynamic_keymap_macro_get_count();
+    if (count < CORNE_VIAL_MACRO_SLOT_COUNT || !capacity || capacity > sizeof(saved)) {
+        return false;
+    }
+    dynamic_keymap_macro_get_buffer(0, capacity, saved);
+    if (saved[capacity - 1] != 0) {
+        return false; // QMK reserves this byte to mark an incomplete buffer write.
+    }
 
-    if (dynamic_keymap_macro_get_count() < CORNE_VIAL_MACRO_SLOT_COUNT) {
-        uprintf("Vial macro defaults require more macro slots\n");
-        return false;
+    size_t used = 0;
+    size_t extra = 0;
+    size_t defaults_offset = 0;
+    for (uint8_t slot = 0; slot < count; ++slot) {
+        uint8_t *end = memchr(saved + used, 0, capacity - used);
+        if (!end) {
+            return false;
+        }
+        if (slot < CORNE_VIAL_MACRO_SLOT_COUNT) {
+            size_t length = strlen((const char *)corne_vial_macro_defaults + defaults_offset);
+            if (end == saved + used) {
+                extra += length;
+            }
+            defaults_offset += length + 1;
+        }
+        used = (size_t)(end - saved) + 1;
     }
-    if (dynamic_keymap_macro_get_buffer_size() < default_size) {
-        uprintf("Insufficient EEPROM space for Vial macro defaults\n");
-        return false;
-    }
-    if (!vial_macro_buffer_is_empty()) {
+    if (!extra) {
         return true;
     }
+    if (used + extra > capacity) {
+        uprintf("Insufficient EEPROM space to restore empty macro slots\n");
+        return false;
+    }
 
-    dynamic_keymap_macro_set_buffer(0, default_size, corne_vial_macro_defaults);
+    size_t offset = 0;
+    defaults_offset = 0;
+    for (uint8_t slot = 0; slot < CORNE_VIAL_MACRO_SLOT_COUNT; ++slot) {
+        const uint8_t *value = corne_vial_macro_defaults + defaults_offset;
+        size_t length = strlen((const char *)value);
+        if (!saved[offset] && length) {
+            memmove(saved + offset + length, saved + offset, used - offset);
+            memcpy(saved + offset, value, length);
+            used += length;
+        }
+        offset += strlen((const char *)saved + offset) + 1;
+        defaults_offset += length + 1;
+    }
+
+    uint8_t busy = 1;
+    dynamic_keymap_macro_set_buffer(capacity - 1, 1, &busy);
+    dynamic_keymap_macro_set_buffer(0, used, saved);
+    busy = 0;
+    dynamic_keymap_macro_set_buffer(capacity - 1, 1, &busy);
     return true;
 }
 

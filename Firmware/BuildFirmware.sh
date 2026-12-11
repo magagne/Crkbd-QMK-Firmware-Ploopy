@@ -10,7 +10,7 @@ set -euo pipefail
 # All paths are derived from the script's location.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 QMK_DIR="$REPO_DIR/src/vial-qmk"
 FIRMWARE_DIR="$SCRIPT_DIR"
